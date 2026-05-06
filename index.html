@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dimensionamiento HC — Fast Track</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@600;700;800&display=swap');
+  :root {
+    --yellow:#FFDB00; --dark:#464646; --light-gray:#D3D2C8;
+    --bg:#F7F7F5; --white:#FFFFFF;
+    --font:'Barlow',sans-serif; --font-cond:'Barlow Condensed',sans-serif;
+    --green:#00A650; --blue:#3483FA;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--font);background:var(--bg);color:var(--dark);}
+
+  /* HEADER */
+  .header{background:var(--dark);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .header-left{display:flex;align-items:center;gap:16px;}
+  .logo-pill{background:var(--yellow);color:var(--dark);font-family:var(--font-cond);font-weight:800;font-size:15px;padding:6px 14px;border-radius:4px;}
+  .header-title{color:#fff;font-size:16px;font-weight:600;}
+  .header-sub{color:var(--light-gray);font-size:12px;}
+  .header-date{color:var(--light-gray);font-size:12px;text-align:right;}
+  .header-date span{display:block;color:var(--yellow);font-weight:700;font-size:14px;}
+
+  /* SECTION */
+  .section-label{display:flex;align-items:center;gap:10px;padding:20px 32px 12px;}
+  .section-bar{width:4px;height:22px;background:var(--yellow);border-radius:2px;}
+  .section-label h2{font-family:var(--font-cond);font-size:18px;font-weight:800;text-transform:uppercase;letter-spacing:1px;}
+  .badge{background:var(--yellow);color:var(--dark);font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:0.5px;}
+
+  /* KPI GRID */
+  .kpi-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;padding:0 32px 8px;}
+  .kpi-card{background:var(--white);border-radius:8px;padding:14px;border-top:3px solid var(--yellow);}
+  .kpi-card.hl{background:var(--yellow);border-top-color:var(--dark);}
+  .kpi-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#888;margin-bottom:5px;}
+  .kpi-card.hl .kpi-label{color:rgba(70,70,70,.6);}
+  .kpi-value{font-family:var(--font-cond);font-size:28px;font-weight:800;line-height:1;}
+  .kpi-unit{font-size:11px;color:#999;margin-top:4px;}
+  .kpi-card.hl .kpi-unit{color:rgba(70,70,70,.6);}
+
+  /* STRIP */
+  .strip{display:flex;gap:8px;padding:0 32px 18px;flex-wrap:wrap;}
+  .strip-item{background:var(--white);border:1px solid var(--light-gray);border-radius:6px;padding:7px 13px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;}
+  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .sv{font-weight:800;font-size:14px;}
+
+  .divider{height:1px;background:var(--light-gray);margin:0 32px 4px;}
+
+  /* FILTER PANEL */
+  .filter-panel{padding:16px 32px 4px;display:flex;flex-direction:column;gap:12px;}
+  .filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .f-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#888;white-space:nowrap;min-width:72px;}
+
+  .search-wrap{position:relative;flex:1;max-width:270px;}
+  .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.4;pointer-events:none;}
+  .search-input{width:100%;padding:7px 32px 7px 32px;border:1.5px solid var(--light-gray);border-radius:20px;font-family:var(--font);font-size:12px;font-weight:500;color:var(--dark);background:var(--white);outline:none;transition:border-color .15s;}
+  .search-input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,219,0,.2);}
+  .search-input::placeholder{color:#bbb;}
+  .search-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#bbb;font-size:14px;line-height:1;display:none;padding:2px;}
+  .search-clear.show{display:block;}
+  .search-clear:hover{color:var(--dark);}
+
+  .site-select{
+    appearance:none;-webkit-appearance:none;
+    background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+    border:1.5px solid var(--light-gray);border-radius:20px;
+    padding:6px 32px 6px 14px;font-family:var(--font);font-size:12px;font-weight:600;
+    color:var(--dark);cursor:pointer;outline:none;transition:border-color .15s;min-width:190px;
+  }
+  .site-select:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,219,0,.2);}
+  .site-select.has-value{background-color:#fffce0;border-color:#cca800;}
+
+  .f-btn{background:var(--white);border:1.5px solid var(--light-gray);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--dark);cursor:pointer;font-family:var(--font);transition:all .15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+  .f-btn:hover{background:#fffce0;border-color:var(--yellow);}
+  .f-btn.active{background:var(--yellow);border-color:#cca800;}
+  .cc{font-size:9.5px;background:rgba(0,0,0,.08);padding:1px 5px;border-radius:3px;font-weight:700;}
+  .f-btn.active .cc{background:rgba(0,0,0,.13);}
+
+  .chips-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 32px 12px;min-height:32px;}
+  .chip{background:var(--dark);color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;}
+  .chip-x{cursor:pointer;opacity:.6;font-size:12px;transition:opacity .1s;}
+  .chip-x:hover{opacity:1;}
+  .res-count{font-size:11px;color:#999;margin-left:auto;}
+
+  /* TABLE */
+  .table-wrap{padding:0 32px 32px;overflow-x:auto;}
+  table{width:100%;border-collapse:separate;border-spacing:0;background:var(--white);border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07);}
+  thead tr:first-child{background:var(--dark);}
+  th{color:#fff;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:10px 12px;text-align:left;white-space:nowrap;}
+  th.yh{background:var(--yellow);color:var(--dark);}
+  th.gh{background:#e8f9e8;color:#0a4f2e;}
+  .subheader th{background:#f0efeb !important;color:#666 !important;font-size:9px;padding:5px 12px;}
+  tbody tr{border-bottom:1px solid #f0efeb;transition:background .1s;}
+  tbody tr:hover{background:#fffce6;}
+  tbody tr:last-child{border-bottom:none;}
+  td{padding:9px 12px;font-size:12.5px;white-space:nowrap;}
+  .ts{font-weight:800;font-size:12.5px;}
+  .tc{font-size:10.5px;color:#888;font-weight:500;}
+  .tn{font-family:var(--font-cond);font-size:13px;font-weight:700;text-align:right;}
+  .th-hc{background:#fffef0;font-family:var(--font-cond);font-size:14px;font-weight:800;text-align:right;}
+  .thmax{background:var(--yellow);font-family:var(--font-cond);font-size:14px;font-weight:800;text-align:right;}
+  .td-peak{background:#fff8e0;font-family:var(--font-cond);font-size:13px;font-weight:700;text-align:right;}
+  .td-stock{font-family:var(--font-cond);font-size:13px;font-weight:600;text-align:right;}
+
+  /* Ratio columns */
+  .td-ratio-m2{background:#edf7ee;font-family:var(--font-cond);font-size:13px;font-weight:700;text-align:right;color:#0a4f2e;}
+  .td-ratio-hc{background:#e8f4fd;font-family:var(--font-cond);font-size:13px;font-weight:700;text-align:right;color:#0a3fa8;}
+
+  /* Threshold coloring for ratios */
+  .ratio-ok{color:#0a4f2e;}
+  .ratio-warn{color:#856404;}
+  .ratio-low{color:#c62828;}
+
+  /* Tags */
+  .tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+  .mx{background:#e8f0fe;color:#1a56db;}
+  .cl{background:#fce8e8;color:#c62828;}
+  .co{background:#e8f9e8;color:#1b6b1b;}
+  .ar{background:#e8f4fc;color:#0a6fa8;}
+  .pe{background:#fef3e8;color:#b25a00;}
+  .br{background:#e8fcee;color:#0a7a2a;}
+
+  .status{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;text-transform:uppercase;letter-spacing:.4px;margin-left:4px;vertical-align:middle;}
+  .status.ongoing{background:#fff3cd;color:#856404;}
+  .status.done{background:#d1e7dd;color:#0a4f2e;}
+
+  .mini-bar-bg{height:4px;background:#eee;border-radius:3px;margin-top:3px;}
+  .mini-bar{height:4px;border-radius:3px;}
+  .mini-bar.yellow{background:var(--yellow);}
+  .mini-bar.blue{background:var(--blue);}
+
+  tfoot td{background:var(--dark);color:#fff;font-weight:700;font-size:12.5px;padding:10px 12px;}
+  tfoot td.tn,tfoot td.th-hc,tfoot td.thmax,tfoot td.td-peak{background:var(--yellow);color:var(--dark);font-weight:900;}
+  tfoot td.td-ratio-m2{background:#d1e7dd;color:#0a4f2e;font-weight:800;}
+  tfoot td.td-ratio-hc{background:#cfe2ff;color:#0a3fa8;font-weight:800;}
+
+  .empty-state{display:none;text-align:center;padding:40px;color:#aaa;}
+  .empty-state p{font-size:14px;font-weight:600;margin-top:10px;}
+  .empty-state span{font-size:12px;}
+
+  .footer{background:var(--dark);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .fn{color:var(--light-gray);font-size:11px;}
+  .fn strong{color:var(--yellow);}
+
+  @media(max-width:900px){.kpi-grid{grid-template-columns:repeat(4,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-pill">MELI OPS</div>
+    <div>
+      <div class="header-title">Dimensionamiento de Headcount</div>
+      <div class="header-sub">Fast Track — Operaciones activas</div>
+    </div>
+  </div>
+  <div class="header-date">Semana actual<span>May 6, 2026</span></div>
+</div>
+
+<!-- RESUMEN -->
+<div class="section-label"><div class="section-bar"></div><h2>Resumen Ejecutivo</h2><span class="badge">Resumen</span></div>
+
+<div class="kpi-grid">
+  <div class="kpi-card hl">
+    <div class="kpi-label">Total Sites</div>
+    <div class="kpi-value" id="kSites">11</div>
+    <div class="kpi-unit">Operaciones activas</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Stock Total</div>
+    <div class="kpi-value" id="kStock">574K</div>
+    <div class="kpi-unit">SIs (Fastest)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Vol. Peak Day</div>
+    <div class="kpi-value" id="kPeak">66.4K</div>
+    <div class="kpi-unit">SIs peak day</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">M2 Total SetUp</div>
+    <div class="kpi-value" id="kM2">9,474</div>
+    <div class="kpi-unit">m² operativos</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">HC Peak Day</div>
+    <div class="kpi-value" id="kHc">226</div>
+    <div class="kpi-unit">Headcount total</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">HC C/Traslape</div>
+    <div class="kpi-value">0</div>
+    <div class="kpi-unit">1 turno / sin traslape</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">HC Max Total</div>
+    <div class="kpi-value" id="kHcMax">226</div>
+    <div class="kpi-unit">HC T-Max consolidado</div>
+  </div>
+</div>
+
+<div class="strip">
+  <div class="strip-item"><div class="dot" style="background:#856404"></div>On Going <span class="sv">&nbsp;5 sites</span></div>
+  <div class="strip-item"><div class="dot" style="background:#0a4f2e"></div>Done <span class="sv">&nbsp;6 sites</span></div>
+  <div class="strip-item"><div class="dot" style="background:#1a56db"></div>México (MX) <span class="sv">&nbsp;6</span></div>
+  <div class="strip-item"><div class="dot" style="background:#c62828"></div>Chile (CL) <span class="sv">&nbsp;2</span></div>
+  <div class="strip-item"><div class="dot" style="background:#1b6b1b"></div>Colombia (CO) <span class="sv">&nbsp;3</span></div>
+  <div class="strip-item"><div class="dot" style="background:#F4A100"></div>GNP <span class="sv">&nbsp;40 prod/hr</span></div>
+  <div class="strip-item"><div class="dot" style="background:#00A650"></div>Traslape <span class="sv">&nbsp;0%</span></div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ALL SITES -->
+<div class="section-label"><div class="section-bar"></div><h2>Detalle por Site</h2><span class="badge">All Sites</span></div>
+
+<!-- FILTERS -->
+<div class="filter-panel">
+  <div class="filter-row">
+    <span class="f-label">&#128269; Proyecto</span>
+    <div class="search-wrap">
+      <svg class="search-icon" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="#888" stroke-width="2"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M15 15l-3-3"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Buscar ciudad, estado…" oninput="applyFilters()" autocomplete="off">
+      <button class="search-clear" id="clearBtn" onclick="clearSearch()">&#10005;</button>
+    </div>
+    <select class="site-select" id="siteSelect" onchange="applyFilters()">
+      <option value="">Todos los sites</option>
+      <option value="MXNL04">MXNL04 – Nuevo León</option>
+      <option value="MXQT01">MXQT01 – Querétaro</option>
+      <option value="MXQR01">MXQR01 – Playa del Carmen</option>
+      <option value="MXAG01">MXAG01 – Aguascalientes</option>
+      <option value="MXSL01">MXSL01 – San Luis Potosí</option>
+      <option value="MXPB01">MXPB01 – Puebla</option>
+      <option value="CLAN01">CLAN01 – Antofagasta</option>
+      <option value="CLCO01">CLCO01 – Coquimbo</option>
+      <option value="COCU03">COCU03 – Bogotá</option>
+      <option value="COVA01">COVA01 – Cali</option>
+      <option value="COAT01">COAT01 – Barranquilla</option>
+    </select>
+  </div>
+  <div class="filter-row">
+    <span class="f-label">&#127758; País</span>
+    <button class="f-btn active" data-country="ALL" onclick="setCountry('ALL',this)">Todos</button>
+    <button class="f-btn" data-country="MX" onclick="setCountry('MX',this)">&#127474;&#127485; México <span class="cc">MX</span></button>
+    <button class="f-btn" data-country="CL" onclick="setCountry('CL',this)">&#127464;&#127473; Chile <span class="cc">CL</span></button>
+    <button class="f-btn" data-country="CO" onclick="setCountry('CO',this)">&#127464;&#127476; Colombia <span class="cc">CO</span></button>
+    <button class="f-btn" data-country="AR" onclick="setCountry('AR',this)">&#127462;&#127479; Argentina <span class="cc">AR</span></button>
+    <button class="f-btn" data-country="PE" onclick="setCountry('PE',this)">&#127477;&#127466; Perú <span class="cc">PE</span></button>
+    <button class="f-btn" data-country="BR" onclick="setCountry('BR',this)">&#127463;&#127479; Brasil <span class="cc">BR</span></button>
+  </div>
+</div>
+
+<div class="chips-bar" id="chipsBar"></div>
+
+<!-- TABLE -->
+<div class="table-wrap">
+  <table id="mainTable">
+    <thead>
+      <tr>
+        <th rowspan="2">País</th>
+        <th rowspan="2">Site / Status</th>
+        <th rowspan="2">Ciudad / Estado</th>
+        <th rowspan="2" class="yh">Stock (Fastest)</th>
+        <th rowspan="2" class="yh">Vol. Peak Day</th>
+        <th rowspan="2">DOH</th>
+        <th rowspan="2">M2 SetUp</th>
+        <th rowspan="2">GNP</th>
+        <th class="yh" colspan="3" style="text-align:center">Headcount</th>
+        <th rowspan="2" class="gh" style="text-align:center">SIs Peak<br>× M2</th>
+        <th rowspan="2" class="gh" style="text-align:center">SIs Peak<br>× HC</th>
+      </tr>
+      <tr class="subheader">
+        <th>HC Peak Day</th>
+        <th>HC C/Traslape</th>
+        <th class="yh">HC Max</th>
+      </tr>
+    </thead>
+    <tbody id="tb">
+
+      <!-- ON GOING MX -->
+      <tr data-c="MX" data-site="MXNL04" data-s="mxnl04 nuevo leon monterrey mx on going">
+        <td><span class="tag mx">MX</span></td>
+        <td class="ts">MXNL04 <span class="status ongoing">On Going</span><br><span class="tc">Nuevo León</span></td>
+        <td class="tc">Monterrey</td>
+        <td class="td-stock">52,105<div class="mini-bar-bg"><div class="mini-bar blue" style="width:49%"></div></div></td>
+        <td class="td-peak">6,133<div class="mini-bar-bg"><div class="mini-bar yellow" style="width:48%"></div></div></td>
+        <td class="tn">10</td><td class="tn">750</td><td class="tn">40</td>
+        <td class="th-hc">20</td><td class="tn">0</td><td class="thmax">20</td>
+        <td class="td-ratio-m2">8.2</td>
+        <td class="td-ratio-hc">306.7</td>
+      </tr>
+
+      <tr data-c="MX" data-site="MXQT01" data-s="mxqt01 queretaro mx on going">
+        <td><span class="tag mx">MX</span></td>
+        <td class="ts">MXQT01 <span class="status ongoing">On Going</span><br><span class="tc">Querétaro</span></td>
+        <td class="tc">Querétaro</td>
+        <td class="td-stock">40,777<div class="mini-bar-bg"><div class="mini-bar blue" style="width:39%"></div></div></td>
+        <td class="td-peak">4,800<div class="mini-bar-bg"><div class="mini-bar yellow" style="width:38%"></div></div></td>
+        <td class="tn">10</td><td class="tn">1,000</td><td class="tn">40</td>
+        <td class="th-hc">16</td><td class="tn">0</td><td class="thmax">16</td>
+        <td class="td-ratio-m2">4.8</td>
+        <td class="td-ratio-hc">300.0</td>
+      </tr>
+
+      <tr data-c="MX" data-site="MXQR01" data-s="mxqr01 playa del carmen quintana roo mx on going">
+        <td><span class="tag mx">MX</span></td>
+        <td class="ts">MXQR01 <span class="status ongoing">On Going</span><br><span class="tc">Quintana Roo</span></td>
+        <td class="tc">Playa del Carmen</td>
+        <td class="td-stock">46,895<div class="mini-bar-bg"><div class="mini-bar blue" style="width:44%"></div></div></td>
+        <td class="td-peak">5,520<div class="mini-bar-bg"><div class="mini-bar yellow" style="width:43%"></div></div></td>
+        <td class="tn">10</td><td class="tn">750</td><td class="tn">40</td>
+        <td class="th-hc">18</td><td class="tn">0</td><td class="thmax">18</td>
+        <td class="td-ratio-m2">7.4</td>
+        <td class="td-ratio-hc">306.7</td>
+      </tr>
+
+      <tr data-c="MX" data-site="MXAG01" data-s="mxag01 aguascalientes mx on going">
+        <td><span class="tag mx">MX</span></td>
+        <td class="ts">MXAG01 <span class="status ongoing">On Going</span><br><span class="tc">Aguascalientes</span></td>
+        <td class="tc">Aguascalientes</td>
+        <td class="td-stock">46,895<div class="mini-bar-bg"><div class="mini-bar blue" style="width:44%"></div></div></td>
+        <td class="td-peak">5,520<div class="mini-bar-bg"><div class="mini-bar yellow" style="width:43%"></div></div></td>
+        <td class="tn">10</td><td class="tn">900</td><td class="tn">40</td>
+        <td class="th-hc">18</td><td class="tn">0</td><td class="thmax">18</td>
+        <td class="td-ratio-m2">6.1</td>
+        <td class="td-ratio-hc">306.7</td>
+      </tr>
+
+      <tr data-c="MX" data-site="MXSL01" data-s="mxsl01 san luis potosi mx on going">
+        <td><span class="tag mx">MX</span></td>
+        <td class="ts">MXSL01 <span class="status ongoing">On Going</span><br><span class="tc">San Luis Potosí</span></td>
+        <td class="tc">San Luis Potosí</td>
+        <td class="td-stock">46,895<div class="mini-bar-bg"><div class="mini-bar blue" style="width:44%"></div></div></td>
+        <td class="td-peak">5,520<div class="mini-bar-bg"><div class="mini-bar yellow" style="width:43%"></div></div></td>
+        <td class="tn">10</td><td class="tn">600</td><td class="tn">40</td>
+        <td class="th-hc">18</td><td class="tn">0</td><td class="thmax">18</td>
+        <td class="td-ratio-m2">9.2</td>
+        <td class="td-ratio-hc">306.7</td>
+      </tr>
+
+      <!-- DONE MX -->
+      <tr data-c="MX" data-site="MXPB01" data-s="mxpb01 puebla mx done">
+        <td><span class="tag mx">MX</span></td>
+        <td class="ts">MXPB01 <span class="status done">Done</span><br><span class="tc">Puebla</span></td>
+        <td class="tc">Puebla</td>
+        <td class="td-stock">49,692<div class="mini-bar-bg"><div class="mini-bar blue" style="width:47%"></div></div></td>
+        <td class="td-peak">3,441<div class="mini-bar-bg"><div class="mini-bar yellow" style="width:27%"></div></div></td>
+        <td class="tn">17</td><td class="tn">1,500</td><td class="tn">40</td>
+        <td class="th-hc">12</td><td class="tn">0</td><td class="thmax">12</td>
+        <td class="td-ratio-m2">2.3</td>
+        <td class="td-ratio-hc">286.8</td>
+      </tr>
+
+      <!-- DONE CL -->
+      <tr data-c="CL" data-site="CLAN01" data-s="clan01 antofagasta chile cl done">
+        <td><span class="tag cl">CL</span></td>
+        <td class="ts">CLAN01 <span class="status done">Done</span><br><span class="tc">Antofagasta</span></td>
+        <td class="tc">Antofagasta</td>
+        <td class="td-stock">18,930<div class="mini-bar-bg"><div class="mini-bar blue" style="width:18%"></div></div></td>
+        <td class="td-peak">2,229<div class="mini-bar-bg"><div class="mini-bar yellow" style="width:18%"></div></div></td>
+        <td class="tn">10</td><td class="tn">294</td><td class="tn">40</td>
+        <td class="th-hc">8</td><td class="tn">0</td><td class="thmax">8</td>
+        <td class="td-ratio-m2">7.6</td>
+        <td class="td-ratio-hc">278.6</td>
+      </tr>
+
+      <tr data-c="CL" data-site="CLCO01" data-s="clco01 coquimbo chile cl done">
+        <td><span class="tag cl">CL</span></td>
+        <td class="ts">CLCO01 <span class="status done">Done</span><br><span class="tc">Coquimbo</span></td>
+        <td class="tc">Coquimbo</td>
+        <td class="td-stock">25,370<div class="mini-bar-bg"><div class="mini-bar blue" style="width:24%"></div></div></td>
+        <td class="td-peak">2,987<div class="mini-bar-bg"><div class="mini-bar yellow" style="width:23%"></div></div></td>
+        <td class="tn">10</td><td class="tn">394</td><td class="tn">40</td>
+        <td class="th-hc">10</td><td class="tn">0</td><td class="thmax">10</td>
+        <td class="td-ratio-m2">7.6</td>
+        <td class="td-ratio-hc">298.7</td>
+      </tr>
+
+      <!-- DONE CO -->
+      <tr data-c="CO" data-site="COCU03" data-s="cocu03 bogota colombia co done">
+        <td><span class="tag co">CO</span></td>
+        <td class="ts">COCU03 <span class="status done">Done</span><br><span class="tc">Bogotá</span></td>
+        <td class="tc">Bogotá</td>
+        <td class="td-stock">75,050<div class="mini-bar-bg"><div class="mini-bar blue" style="width:71%"></div></div></td>
+        <td class="td-peak">9,064<div class="mini-bar-bg"><div class="mini-bar yellow" style="width:71%"></div></div></td>
+        <td class="tn">10</td><td class="tn">1,000</td><td class="tn">40</td>
+        <td class="th-hc">30</td><td class="tn">0</td><td class="thmax">30</td>
+        <td class="td-ratio-m2">9.1</td>
+        <td class="td-ratio-hc">302.1</td>
+      </tr>
+
+      <tr data-c="CO" data-site="COVA01" data-s="cova01 cali colombia co done">
+        <td><span class="tag co">CO</span></td>
+        <td class="ts">COVA01 <span class="status done">Done</span><br><span class="tc">Cali</span></td>
+        <td class="tc">Cali</td>
+        <td class="td-stock">105,550<div class="mini-bar-bg"><div class="mini-bar blue" style="width:100%"></div></div></td>
+        <td class="td-peak">12,752<div class="mini-bar-bg"><div class="mini-bar yellow" style="width:100%"></div></div></td>
+        <td class="tn">10</td><td class="tn">1,407</td><td class="tn">40</td>
+        <td class="th-hc">42</td><td class="tn">0</td><td class="thmax">42</td>
+        <td class="td-ratio-m2">9.1</td>
+        <td class="td-ratio-hc">303.6</td>
+      </tr>
+
+      <tr data-c="CO" data-site="COAT01" data-s="coat01 barranquilla colombia co done">
+        <td><span class="tag co">CO</span></td>
+        <td class="ts">COAT01 <span class="status done">Done</span><br><span class="tc">Barranquilla</span></td>
+        <td class="tc">Barranquilla</td>
+        <td class="td-stock">65,990<div class="mini-bar-bg"><div class="mini-bar blue" style="width:62%"></div></div></td>
+        <td class="td-peak">7,969<div class="mini-bar-bg"><div class="mini-bar yellow" style="width:63%"></div></div></td>
+        <td class="tn">10</td><td class="tn">879</td><td class="tn">40</td>
+        <td class="th-hc">26</td><td class="tn">0</td><td class="thmax">26</td>
+        <td class="td-ratio-m2">9.1</td>
+        <td class="td-ratio-hc">306.5</td>
+      </tr>
+
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3"><strong id="footerLabel">TOTAL CONSOLIDADO</strong></td>
+        <td class="tn" id="tStock"><strong>574,149</strong></td>
+        <td class="td-peak" id="tPeak"><strong>66,415</strong></td>
+        <td class="tn">—</td>
+        <td class="tn" id="tM2"><strong>9,474</strong></td>
+        <td class="tn">40</td>
+        <td class="th-hc" id="tHc"><strong>226</strong></td>
+        <td class="tn"><strong>0</strong></td>
+        <td class="thmax" id="tHcMax"><strong>226</strong></td>
+        <td class="td-ratio-m2" id="tRatioM2"><strong>—</strong></td>
+        <td class="td-ratio-hc" id="tRatioHc"><strong>—</strong></td>
+      </tr>
+    </tfoot>
+  </table>
+  <div class="empty-state" id="emptyState">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <p>Sin resultados</p>
+    <span>Prueba con otro nombre, site o país</span>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div style="display:flex;gap:16px;padding:0 32px 24px;flex-wrap:wrap;">
+  <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#555;">
+    <div style="width:12px;height:12px;border-radius:2px;background:#3483FA;flex-shrink:0;"></div>
+    Stock (Fastest) — barra azul
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#555;">
+    <div style="width:12px;height:12px;border-radius:2px;background:#FFDB00;border:1px solid #cca800;flex-shrink:0;"></div>
+    Vol. Peak Day — barra amarilla
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#555;">
+    <div style="width:12px;height:12px;border-radius:2px;background:#edf7ee;border:1px solid #0a4f2e;flex-shrink:0;"></div>
+    SIs Peak × M2 — ratio de densidad de volumen
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#555;">
+    <div style="width:12px;height:12px;border-radius:2px;background:#e8f4fd;border:1px solid #0a3fa8;flex-shrink:0;"></div>
+    SIs Peak × HC — ratio de productividad por HC
+  </div>
+</div>
+
+<div class="footer">
+  <div class="fn"><strong>Fuente:</strong> INPUTS para Fast Track · Google Sheets · May 6, 2026</div>
+  <div class="fn">GNP: 40 prod/hr · Horas Op: 7.7–7.8 hrs · Peak Day: 17.7%–20.8% · Turno único · Traslape: 0%</div>
+</div>
+
+<script>
+const DATA = [
+  {c:'MX',site:'MXNL04',stock:52105, peak:6133, doh:10,m2:750,  hc:20,hcMax:20,ratioM2:8.2, ratioHc:306.7},
+  {c:'MX',site:'MXQT01',stock:40777, peak:4800, doh:10,m2:1000, hc:16,hcMax:16,ratioM2:4.8, ratioHc:300.0},
+  {c:'MX',site:'MXQR01',stock:46895, peak:5520, doh:10,m2:750,  hc:18,hcMax:18,ratioM2:7.4, ratioHc:306.7},
+  {c:'MX',site:'MXAG01',stock:46895, peak:5520, doh:10,m2:900,  hc:18,hcMax:18,ratioM2:6.1, ratioHc:306.7},
+  {c:'MX',site:'MXSL01',stock:46895, peak:5520, doh:10,m2:600,  hc:18,hcMax:18,ratioM2:9.2, ratioHc:306.7},
+  {c:'MX',site:'MXPB01',stock:49692, peak:3441, doh:17,m2:1500, hc:12,hcMax:12,ratioM2:2.3, ratioHc:286.8},
+  {c:'CL',site:'CLAN01',stock:18930, peak:2229, doh:10,m2:294,  hc:8, hcMax:8, ratioM2:7.6, ratioHc:278.6},
+  {c:'CL',site:'CLCO01',stock:25370, peak:2987, doh:10,m2:394,  hc:10,hcMax:10,ratioM2:7.6, ratioHc:298.7},
+  {c:'CO',site:'COCU03',stock:75050, peak:9064, doh:10,m2:1000, hc:30,hcMax:30,ratioM2:9.1, ratioHc:302.1},
+  {c:'CO',site:'COVA01',stock:105550,peak:12752,doh:10,m2:1407, hc:42,hcMax:42,ratioM2:9.1, ratioHc:303.6},
+  {c:'CO',site:'COAT01',stock:65990, peak:7969, doh:10,m2:879,  hc:26,hcMax:26,ratioM2:9.1, ratioHc:306.5},
+];
+const CNAMES={MX:'México',CL:'Chile',CO:'Colombia',AR:'Argentina',PE:'Perú',BR:'Brasil'};
+let activeCountry='ALL', searchTerm='', activeSite='';
+
+function setCountry(c,btn){
+  activeCountry=c;
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const sel=document.getElementById('siteSelect');
+  Array.from(sel.options).forEach(opt=>{
+    if(!opt.value)return;
+    const row=DATA.find(d=>d.site===opt.value);
+    opt.hidden=c!=='ALL'&&row?row.c!==c:false;
+  });
+  if(activeSite&&DATA.find(d=>d.site===activeSite)?.c!==c&&c!=='ALL'){sel.value='';activeSite='';}
+  applyFilters();
+}
+function clearSearch(){
+  document.getElementById('searchInput').value='';
+  searchTerm='';applyFilters();
+}
+function applyFilters(){
+  searchTerm=document.getElementById('searchInput').value.trim().toLowerCase();
+  activeSite=document.getElementById('siteSelect').value;
+  document.getElementById('clearBtn').classList.toggle('show',searchTerm!=='');
+  document.getElementById('siteSelect').classList.toggle('has-value',activeSite!=='');
+
+  const rows=document.querySelectorAll('#tb tr');
+  let vis=0,totStock=0,totPeak=0,totM2=0,totHc=0,totHcMax=0;
+
+  rows.forEach((row,i)=>{
+    const cm=activeCountry==='ALL'||row.dataset.c===activeCountry;
+    const sm=searchTerm===''||(row.dataset.s||'').includes(searchTerm);
+    const siteM=activeSite===''||row.dataset.site===activeSite;
+    const show=cm&&sm&&siteM;
+    row.style.display=show?'':'none';
+    if(show&&DATA[i]){
+      vis++;
+      totStock+=DATA[i].stock;totPeak+=DATA[i].peak;
+      totM2+=DATA[i].m2;totHc+=DATA[i].hc;totHcMax+=DATA[i].hcMax;
+    }
+  });
+
+  document.getElementById('tStock').innerHTML=`<strong>${totStock.toLocaleString('es-MX')}</strong>`;
+  document.getElementById('tPeak').innerHTML=`<strong>${totPeak.toLocaleString('es-MX')}</strong>`;
+  document.getElementById('tM2').innerHTML=`<strong>${totM2.toLocaleString('es-MX')}</strong>`;
+  document.getElementById('tHc').innerHTML=`<strong>${totHc}</strong>`;
+  document.getElementById('tHcMax').innerHTML=`<strong>${totHcMax}</strong>`;
+  document.getElementById('footerLabel').textContent=activeSite?`SITE ${activeSite}`:activeCountry==='ALL'?'TOTAL CONSOLIDADO':`TOTAL ${activeCountry}`;
+
+  // Ratios footer: weighted avg
+  const visData=DATA.filter((_,i)=>{
+    const row=document.querySelectorAll('#tb tr')[i];
+    return row&&row.style.display!=='none';
+  });
+  const avgM2 = visData.length ? (visData.reduce((s,d)=>s+d.ratioM2,0)/visData.length).toFixed(1) : '—';
+  const avgHc = visData.length ? (visData.reduce((s,d)=>s+d.ratioHc,0)/visData.length).toFixed(1) : '—';
+  document.getElementById('tRatioM2').innerHTML=`<strong>&#x2300; ${avgM2}</strong>`;
+  document.getElementById('tRatioHc').innerHTML=`<strong>&#x2300; ${avgHc}</strong>`;
+
+  document.getElementById('kSites').textContent=vis;
+  document.getElementById('kStock').textContent=totStock>=1000000?(totStock/1000000).toFixed(2)+'M':(totStock/1000).toFixed(1)+'K';
+  document.getElementById('kPeak').textContent=totPeak>=1000?(totPeak/1000).toFixed(1)+'K':totPeak;
+  document.getElementById('kM2').textContent=totM2.toLocaleString('es-MX');
+  document.getElementById('kHc').textContent=totHc;
+  document.getElementById('kHcMax').textContent=totHcMax;
+
+  const empty=vis===0;
+  document.getElementById('emptyState').style.display=empty?'block':'none';
+  document.getElementById('mainTable').style.display=empty?'none':'table';
+
+  const bar=document.getElementById('chipsBar');bar.innerHTML='';
+  if(activeCountry!=='ALL'){
+    const ch=document.createElement('div');ch.className='chip';
+    ch.innerHTML=`${CNAMES[activeCountry]||activeCountry} <span class="chip-x" onclick="resetCountry()">&#10005;</span>`;
+    bar.appendChild(ch);
+  }
+  if(activeSite){
+    const ch=document.createElement('div');ch.className='chip';
+    ch.innerHTML=`${activeSite} <span class="chip-x" onclick="resetSite()">&#10005;</span>`;
+    bar.appendChild(ch);
+  }
+  if(searchTerm){
+    const ch=document.createElement('div');ch.className='chip';
+    ch.innerHTML=`"${searchTerm}" <span class="chip-x" onclick="clearSearch()">&#10005;</span>`;
+    bar.appendChild(ch);
+  }
+  const cnt=document.createElement('span');cnt.className='res-count';
+  cnt.textContent=`${vis} site${vis!==1?'s':''} encontrado${vis!==1?'s':''}`;
+  bar.appendChild(cnt);
+}
+function resetCountry(){
+  activeCountry='ALL';
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.f-btn[data-country="ALL"]').classList.add('active');
+  Array.from(document.getElementById('siteSelect').options).forEach(opt=>opt.hidden=false);
+  applyFilters();
+}
+function resetSite(){document.getElementById('siteSelect').value='';activeSite='';applyFilters();}
+
+applyFilters();
+</script>
+</body>
+</html>
